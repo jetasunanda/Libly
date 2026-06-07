@@ -1,0 +1,41 @@
+CREATE TABLE scan_reports (
+    id TEXT NOT NULL PRIMARY KEY,
+    book_id TEXT,
+    file_hash TEXT NOT NULL,
+    risk_level TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    findings_json TEXT NOT NULL,
+    scanner_name TEXT NOT NULL,
+    scanned_at INTEGER NOT NULL
+);
+
+CREATE INDEX scan_reports_file_hash ON scan_reports(file_hash);
+CREATE INDEX scan_reports_book_id ON scan_reports(book_id);
+
+selectLatestByHash:
+SELECT
+    id,
+    book_id AS bookId,
+    file_hash AS fileHash,
+    risk_level AS riskLevel,
+    summary,
+    findings_json AS findingsJson,
+    scanner_name AS scannerName,
+    scanned_at AS scannedAt
+FROM scan_reports
+WHERE file_hash = ?
+ORDER BY scanned_at DESC
+LIMIT 1;
+
+insertScanReport:
+INSERT OR REPLACE INTO scan_reports(
+    id,
+    book_id,
+    file_hash,
+    risk_level,
+    summary,
+    findings_json,
+    scanner_name,
+    scanned_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
