@@ -1,0 +1,32 @@
+CREATE TABLE reading_positions (
+    book_id TEXT NOT NULL PRIMARY KEY,
+    locator TEXT NOT NULL,
+    page_index INTEGER,
+    progress REAL NOT NULL,
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE
+);
+
+selectPosition:
+SELECT
+    book_id AS bookId,
+    locator,
+    page_index AS pageIndex,
+    progress,
+    updated_at AS updatedAt
+FROM reading_positions
+WHERE book_id = ?;
+
+upsertPosition:
+INSERT OR REPLACE INTO reading_positions(
+    book_id,
+    locator,
+    page_index,
+    progress,
+    updated_at
+)
+VALUES (?, ?, ?, ?, ?);
+
+deletePosition:
+DELETE FROM reading_positions
+WHERE book_id = ?;
