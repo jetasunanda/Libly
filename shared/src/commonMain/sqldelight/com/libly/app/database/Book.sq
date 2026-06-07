@@ -1,0 +1,107 @@
+CREATE TABLE books (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    author TEXT,
+    file_name TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    format TEXT NOT NULL,
+    file_size_bytes INTEGER NOT NULL,
+    cover_path TEXT,
+    status TEXT NOT NULL,
+    risk_level TEXT NOT NULL,
+    risk_summary TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    last_opened_at INTEGER
+);
+
+CREATE INDEX books_last_opened_at ON books(last_opened_at);
+CREATE INDEX books_added_at ON books(added_at);
+CREATE INDEX books_title ON books(title);
+CREATE INDEX books_status ON books(status);
+
+selectAll:
+SELECT
+    id,
+    title,
+    author,
+    file_name AS fileName,
+    file_path AS filePath,
+    format,
+    file_size_bytes AS fileSizeBytes,
+    cover_path AS coverPath,
+    status,
+    risk_level AS riskLevel,
+    risk_summary AS riskSummary,
+    added_at AS addedAt,
+    last_opened_at AS lastOpenedAt
+FROM books
+ORDER BY COALESCE(last_opened_at, added_at) DESC;
+
+selectById:
+SELECT
+    id,
+    title,
+    author,
+    file_name AS fileName,
+    file_path AS filePath,
+    format,
+    file_size_bytes AS fileSizeBytes,
+    cover_path AS coverPath,
+    status,
+    risk_level AS riskLevel,
+    risk_summary AS riskSummary,
+    added_at AS addedAt,
+    last_opened_at AS lastOpenedAt
+FROM books
+WHERE id = ?;
+
+search:
+SELECT
+    id,
+    title,
+    author,
+    file_name AS fileName,
+    file_path AS filePath,
+    format,
+    file_size_bytes AS fileSizeBytes,
+    cover_path AS coverPath,
+    status,
+    risk_level AS riskLevel,
+    risk_summary AS riskSummary,
+    added_at AS addedAt,
+    last_opened_at AS lastOpenedAt
+FROM books
+WHERE title LIKE '%' || ? || '%' OR file_name LIKE '%' || ? || '%'
+ORDER BY COALESCE(last_opened_at, added_at) DESC;
+
+insertBook:
+INSERT OR REPLACE INTO books(
+    id,
+    title,
+    author,
+    file_name,
+    file_path,
+    format,
+    file_size_bytes,
+    cover_path,
+    status,
+    risk_level,
+    risk_summary,
+    added_at,
+    last_opened_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateLastOpened:
+UPDATE books
+SET last_opened_at = ?
+WHERE id = ?;
+
+updateStatus:
+UPDATE books
+SET status = ?, risk_level = ?, risk_summary = ?
+WHERE id = ?;
+
+deleteById:
+DELETE FROM books
+WHERE id = ?;
