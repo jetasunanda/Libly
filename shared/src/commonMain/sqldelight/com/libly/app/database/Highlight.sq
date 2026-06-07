@@ -1,0 +1,79 @@
+CREATE TABLE highlights (
+    id TEXT NOT NULL PRIMARY KEY,
+    book_id TEXT NOT NULL,
+    color TEXT NOT NULL,
+    text TEXT NOT NULL,
+    locator TEXT NOT NULL,
+    page_index INTEGER,
+    range_start INTEGER,
+    range_end INTEGER,
+    note TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE
+);
+
+CREATE INDEX highlights_book_id ON highlights(book_id);
+CREATE INDEX highlights_updated_at ON highlights(updated_at);
+
+selectHighlightsByBook:
+SELECT
+    id,
+    book_id AS bookId,
+    color,
+    text,
+    locator,
+    page_index AS pageIndex,
+    range_start AS rangeStart,
+    range_end AS rangeEnd,
+    note,
+    created_at AS createdAt,
+    updated_at AS updatedAt
+FROM highlights
+WHERE book_id = ?
+ORDER BY updated_at DESC;
+
+selectHighlightById:
+SELECT
+    id,
+    book_id AS bookId,
+    color,
+    text,
+    locator,
+    page_index AS pageIndex,
+    range_start AS rangeStart,
+    range_end AS rangeEnd,
+    note,
+    created_at AS createdAt,
+    updated_at AS updatedAt
+FROM highlights
+WHERE id = ?;
+
+upsertHighlight:
+INSERT OR REPLACE INTO highlights(
+    id,
+    book_id,
+    color,
+    text,
+    locator,
+    page_index,
+    range_start,
+    range_end,
+    note,
+    created_at,
+    updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateNote:
+UPDATE highlights
+SET note = ?, updated_at = ?
+WHERE id = ?;
+
+deleteHighlight:
+DELETE FROM highlights
+WHERE id = ?;
+
+deleteHighlightsByBook:
+DELETE FROM highlights
+WHERE book_id = ?;
